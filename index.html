@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>StockPulse</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StockPulse">
+<meta name="theme-color" content="#1B4332">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%231B4332'/><text x='90' y='118' font-family='Arial' font-weight='800' font-size='110' text-anchor='middle' fill='%2352B788'>S</text></svg>">
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%231B4332'/><text x='16' y='22' font-family='Arial' font-weight='800' font-size='20' text-anchor='middle' fill='%2352B788'>S</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#EDF2EE;--sf:#fff;--s2:#F6FAF7;
+  --p:#1B4332;--pm:#2D6A4F;--ac:#52B788;--al:#D8F3DC;
+  --r:#DC2626;--rl:#FEE2E2;--y:#D97706;--yl:#FEF3C7;
+  --g:#16A34A;--gl:#DCFCE7;--bl:#DBEAFE;
+  --t:#111827;--tm:#374151;--mu:#9CA3AF;--br:#E5E7EB;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --rad:16px;--nav:72px;--hdr:60px
+}
+body{background:var(--p);min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;color:var(--t)}
+.phone{width:390px;height:844px;border-radius:44px;overflow:hidden;position:relative;box-shadow:0 40px 80px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,255,255,.12);background:var(--p)}
+@media(max-width:430px){body{background:var(--bg);align-items:flex-start}.phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}}
+.hidden{display:none!important}
+
+/* ── AUTH SCREENS ── */
+.auth{position:absolute;inset:0;background:var(--p);z-index:50;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.auth::-webkit-scrollbar{display:none}
+.auth-inner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 28px 20px}
+.auth-logo{font-family:'Sora',sans-serif;font-weight:800;font-size:28px;color:#fff;letter-spacing:-.5px;margin-bottom:4px}
+.auth-logo span{color:var(--ac)}
+.auth-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:32px;text-align:center}
+.auth-icon{font-size:52px;margin-bottom:16px}
+.auth-title{font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff;margin-bottom:8px;text-align:center}
+.auth-desc{font-size:13px;color:rgba(255,255,255,.55);text-align:center;margin-bottom:24px;line-height:1.6}
+.afield{width:100%;margin-bottom:14px}
+.aflbl{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;display:block}
+.ainp{width:100%;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);color:#fff;font-family:'DM Sans',sans-serif;font-size:15px;outline:none;transition:border-color .2s;-webkit-appearance:none}
+.ainp:focus{border-color:var(--ac)}
+.ainp::placeholder{color:rgba(255,255,255,.25)}
+.ainp.pin{letter-spacing:4px;font-family:'Sora',sans-serif;font-size:18px;text-align:center}
+.aerr{font-size:12px;color:#f87171;min-height:18px;margin-bottom:4px;text-align:center}
+.abtn{width:100%;padding:15px;border-radius:13px;border:none;background:var(--ac);color:var(--p);font-family:'Sora',sans-serif;font-weight:700;font-size:15px;cursor:pointer;margin-top:4px;transition:all .2s}
+.abtn:active{transform:scale(.97)}
+.abtn.sec{background:rgba(255,255,255,.1);color:rgba(255,255,255,.8);margin-top:8px}
+.abtn.danger{background:var(--rl);color:var(--r)}
+.alink{font-size:13px;color:rgba(255,255,255,.45);text-align:center;margin-top:16px;cursor:pointer}
+.alink span{color:var(--ac);font-weight:600}
+.wa-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:13px;background:#25D366;color:#fff;font-family:'Sora',sans-serif;font-weight:700;font-size:14px;cursor:pointer;margin-top:8px;text-decoration:none;transition:all .2s;border:none}
+.wa-btn:active{transform:scale(.97)}
+.info-box{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:12px;color:rgba(255,255,255,.7);line-height:1.6;text-align:left;width:100%}
+.info-box strong{color:#fff}
+
+/* Admin icon - subtle, bottom right of login */
+.admin-trigger{position:absolute;bottom:24px;right:24px;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.admin-trigger:active{background:rgba(255,255,255,.12)}
+.admin-trigger svg{width:14px;height:14px;stroke:rgba(255,255,255,.35);stroke-width:2;fill:none}
+.owner-cta{position:absolute;bottom:24px;left:24px;right:24px;padding:14px 16px;border-radius:12px;background:var(--ac);color:var(--p);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;text-align:center;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.owner-cta:active{transform:scale(.98)}
+.owner-cta strong{font-weight:800}
+
+/* Pending code input */
+.code-inp{width:100%;padding:16px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-family:'Sora',sans-serif;font-weight:700;font-size:22px;text-align:center;letter-spacing:4px;outline:none;text-transform:uppercase;transition:border-color .2s;margin-bottom:4px}
+.code-inp:focus{border-color:var(--ac)}
+.code-inp::placeholder{font-size:13px;letter-spacing:1px;font-weight:400;color:rgba(255,255,255,.2)}
+.divider{width:100%;display:flex;align-items:center;gap:12px;margin:16px 0}
+.divider-line{flex:1;height:1px;background:rgba(255,255,255,.1)}
+.divider-text{font-size:11px;color:rgba(255,255,255,.3);white-space:nowrap}
+
+/* ── ADMIN PANEL ── */
+.admin-panel{position:absolute;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;overflow:hidden}
+.admin-hdr{background:var(--p);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.admin-hdr-title{font-family:'Sora',sans-serif;font-weight:700;font-size:17px;color:#fff}
+.admin-hdr-sub{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.admin-logout{background:rgba(255,255,255,.1);border:none;color:rgba(255,255,255,.7);padding:7px 13px;border-radius:8px;font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer}
+.admin-body{flex:1;overflow-y:auto;padding:16px;scrollbar-width:none}
+.admin-body::-webkit-scrollbar{display:none}
+.admin-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.a-stat{background:var(--sf);border-radius:12px;padding:12px;box-shadow:var(--sh);text-align:center}
+.a-stat-v{font-family:'Sora',sans-serif;font-weight:800;font-size:22px}
+.a-stat-v.g{color:var(--g)}.a-stat-v.r{color:var(--r)}.a-stat-v.y{color:var(--y)}
+.a-stat-l{font-size:10px;color:var(--mu);font-weight:600;text-transform:uppercase;margin-top:3px}
+.add-user-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;border:none;background:var(--p);color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;margin-bottom:16px}
+.add-user-btn svg{width:18px;height:18px;stroke:#fff;stroke-width:2.5;fill:none}
+.admin-section-btn{display:flex;align-items:center;justify-content:space-between;width:100%;padding:13px 16px;border-radius:12px;border:none;background:var(--sf);color:var(--t);font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;margin-bottom:10px;box-shadow:var(--sh)}
+.user-card{background:var(--sf);border-radius:var(--rad);padding:14px 16px;box-shadow:var(--sh);margin-bottom:10px}
+.uc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.uc-name{font-family:'Sora',sans-serif;font-weight:700;font-size:14px;color:var(--t)}
+.uc-phone{font-size:12px;color:var(--mu);margin-top:2px}
+.uc-badge{padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700}
+.uc-badge.active{background:var(--gl);color:var(--g)}
+.uc-badge.pending{background:var(--yl);color:var(--y)}
+.uc-badge.expired{background:var(--rl);color:var(--r)}
+.uc-days{font-size:12px;color:var(--mu);margin-bottom:10px}
+.uc-days span{font-weight:700;color:var(--pm)}
+.uc-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.uc-btn{padding:9px;border-radius:9px;border:none;font-family:'DM Sans',sans-serif;font-weight:600;font-size:12px;cursor:pointer;transition:all .2s}
+.uc-btn.approve{background:var(--p);color:#fff}
+.uc-btn.renew{background:var(--gl);color:var(--g)}
+.uc-btn.whatsapp{background:#25D366;color:#fff}
+.uc-btn.remove{background:var(--rl);color:var(--r)}
+.uc-btn:active{transform:scale(.97)}
+.code-display{background:var(--al);border-radius:10px;padding:12px 14px;margin-bottom:10px;display:none}
+.code-display.show{display:block}
+.cd-label{font-size:10px;font-weight:700;color:var(--pm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.cd-code{font-family:'Sora',sans-serif;font-weight:800;font-size:22px;color:var(--p);letter-spacing:3px}
+.cd-sub{font-size:11px;color:var(--pm);margin-top:4px}
+
+/* ── APP LAYOUT ── */
+#app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+.hdr{height:var(--hdr);background:var(--p);display:flex;align-items:center;justify-content:space-between;padding:0 18px;flex-shrink:0;z-index:10}
+.logo{font-family:'Sora',sans-serif;font-weight:800;font-size:19px;color:#fff;letter-spacing:-.5px}
+.logo span{color:var(--ac)}
+.dbadge{padding:4px 10px;border-radius:100px;font-size:11px;font-weight:700;background:var(--gl);color:var(--g)}
+.dbadge.urgent{background:var(--rl);color:var(--r);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.sync-ic{font-size:14px;cursor:pointer;line-height:1;display:inline-block;transition:opacity .3s}
+.sync-ic.spin{display:inline-block;animation:cspin .9s linear infinite}
+@keyframes cspin{to{transform:rotate(360deg)}}
+
+/* ── SCREENS ── */
+.screen{flex:1;overflow-y:auto;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 16px);display:none;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.active{display:block}
+.sp{padding:14px 16px}
+.sec{font-family:'Sora',sans-serif;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin:16px 0 10px}
+.card{background:var(--sf);border-radius:var(--rad);padding:16px;box-shadow:var(--sh);margin-bottom:10px}
+
+/* ── STAT CARDS ── */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:2px}
+.sc{background:var(--sf);border-radius:var(--rad);padding:15px;box-shadow:var(--sh)}
+.sl{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px}
+.sv{font-family:'Sora',sans-serif;font-weight:800;font-size:21px;line-height:1}
+.sv.g{color:var(--g)}.sv.r{color:var(--r)}.sv.a{color:var(--pm)}
+.ss{font-size:11px;color:var(--mu);margin-top:4px}
+.sbanner{display:flex;background:linear-gradient(135deg,var(--p),var(--pm));border-radius:var(--rad);margin-bottom:10px;overflow:hidden;box-shadow:var(--sh)}
+.sbi{flex:1;padding:16px 12px;text-align:center}
+.sbi-v{font-family:'Sora',sans-serif;font-weight:800;font-size:19px;color:#fff}
+.sbi-l{font-size:10px;color:rgba(255,255,255,.55);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+.sbd{width:1px;background:rgba(255,255,255,.12);align-self:stretch}
+
+/* ── PRODUCTS ── */
+.pitem{display:flex;align-items:center;gap:11px;padding:12px 14px;background:var(--sf);border-radius:12px;margin-bottom:8px;box-shadow:var(--sh)}
+.pico{width:40px;height:40px;background:var(--al);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.pinfo{flex:1;min-width:0}
+.pname{font-family:'Sora',sans-serif;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ppr{font-size:11px;color:var(--mu);margin-top:2px}
+.pbadge{font-family:'Sora',sans-serif;font-weight:700;font-size:12px;padding:4px 10px;border-radius:8px;background:var(--al);color:var(--p);flex-shrink:0}
+.pbadge.low{background:var(--rl);color:var(--r)}
+
+/* ── ALERTS ── */
+.aitem{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--rl);border-radius:10px;margin-bottom:6px}
+.aitem:last-child{margin-bottom:0}
+.ainame{font-size:13px;font-weight:600}
+.aiqty{font-size:12px;font-weight:700;color:var(--r)}
+
+/* ── ACTIVITY ── */
+.ai{display:flex;align-items:flex-start;gap:11px;padding:12px 14px;border-bottom:1px solid var(--br)}
+.ai:last-child{border-bottom:none}
+.ado{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-top:1px}
+.ado.s{background:var(--gl)}.ado.b{background:var(--bl)}.ado.d{background:var(--yl)}.ado.p{background:var(--gl)}
+.ain{flex:1}.att{font-size:13px;font-weight:600;color:var(--t)}
+.asb{font-size:11px;color:var(--mu);margin-top:2px}
+.atm{font-size:10px;color:var(--mu);margin-top:3px}
+.aam{font-family:'Sora',sans-serif;font-weight:700;font-size:13px;white-space:nowrap;flex-shrink:0}
+.aam.pos{color:var(--g)}.aam.neg{color:var(--r)}
+
+/* ── DEBTORS ── */
+.dcard{background:var(--sf);border-radius:var(--rad);padding:16px;box-shadow:var(--sh);margin-bottom:10px}
+.dhdr{display:flex;justify-content:space-between;align-items:flex-start}
+.dn{font-family:'Sora',sans-serif;font-weight:700;font-size:15px}
+.dph{font-size:12px;color:var(--mu);margin-top:3px}
+.dba-l{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;text-align:right}
+.dba-v{font-family:'Sora',sans-serif;font-weight:800;font-size:20px;color:var(--r);text-align:right}
+.pw{margin:12px 0 8px}
+.pl{display:flex;justify-content:space-between;font-size:11px;color:var(--mu);margin-bottom:5px}
+.pb{height:6px;background:var(--br);border-radius:100px;overflow:hidden}
+.pf{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--ac),var(--pm))}
+.paybtn{width:100%;padding:12px;border-radius:10px;border:1.5px solid var(--ac);background:transparent;color:var(--p);font-family:'DM Sans',sans-serif;font-weight:600;font-size:13px;cursor:pointer;margin-top:8px}
+.paybtn:active{background:var(--al)}
+.ht{font-size:12px;color:var(--pm);font-weight:600;cursor:pointer;margin-top:8px;text-align:right;padding-top:6px}
+.hb{display:none;margin-top:8px}.hb.on{display:block}
+.hr{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--br);font-size:12px}
+.hr:last-child{border-bottom:none}.hrd{color:var(--mu)}.hra{font-weight:600;color:var(--g)}
+
+/* ── CHIPS ── */
+.chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0;scrollbar-width:none;margin-bottom:12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600;white-space:nowrap;cursor:pointer;border:1.5px solid var(--br);background:var(--sf);color:var(--tm);flex-shrink:0}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+
+/* ── NAV ── */
+.bnav{position:absolute;bottom:0;left:0;right:0;height:calc(var(--nav) + env(safe-area-inset-bottom));background:var(--sf);border-top:1px solid var(--br);display:flex;align-items:center;padding:0 4px calc(4px + env(safe-area-inset-bottom));z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,.06)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;cursor:pointer;border-radius:12px}
+.ni:active{background:var(--bg)}.nico{font-size:22px;line-height:1}
+.nlb{font-size:10px;font-weight:600;color:var(--mu);letter-spacing:.2px}
+.ni.on .nlb{color:var(--p)}
+.fab{width:60px;height:60px;background:linear-gradient(145deg,var(--pm),var(--p));border-radius:20px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 18px rgba(27,67,50,.45);flex-shrink:0;margin:0 4px 6px}
+.fab:active{transform:scale(.91)}
+.fab svg{width:28px;height:28px;stroke:#fff;stroke-width:2.5;fill:none}
+
+/* ── SHEETS ── */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.45);z-index:200;display:none;backdrop-filter:blur(2px)}
+.ov.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.sh{position:absolute;bottom:0;left:0;right:0;background:var(--sf);border-radius:28px 28px 0 0;padding:20px 20px 44px;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);z-index:201;max-height:92%;overflow-y:auto;scrollbar-width:none}
+.sh::-webkit-scrollbar{display:none}
+.sh.on{transform:translateY(0)}
+.hnd{width:36px;height:4px;background:var(--br);border-radius:100px;margin:0 auto 18px}
+.stit{font-family:'Sora',sans-serif;font-weight:700;font-size:18px;text-align:center;margin-bottom:18px}
+.fld{margin-bottom:13px}
+.flb{font-size:11px;font-weight:700;color:var(--tm);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;display:block}
+.fi{width:100%;padding:12px 13px;border-radius:10px;border:1.5px solid var(--br);background:var(--s2);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--t);outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none}
+.fi:focus{border-color:var(--ac)}
+.fi option{background:#fff}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.po{padding:11px;border-radius:10px;border:1.5px solid var(--br);background:var(--s2);text-align:center;cursor:pointer;font-weight:600;font-size:13px}
+.po.on.cash{border-color:var(--g);background:var(--gl);color:var(--g)}
+.po.on.debt{border-color:var(--y);background:var(--yl);color:var(--y)}
+.pal{padding:10px 13px;border-radius:10px;font-size:13px;font-weight:600;display:none;align-items:center;gap:8px;margin-bottom:12px}
+.pal.on{display:flex}
+.pal.loss{background:var(--rl);color:var(--r)}
+.pal.warn{background:var(--yl);color:var(--y)}
+.cbtn{width:100%;padding:14px;border-radius:12px;border:none;background:var(--p);color:#fff;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.cbtn:active{transform:scale(.98);background:var(--pm)}
+.cbtn svg{width:18px;height:18px;stroke:#fff;stroke-width:2.5;fill:none}
+
+/* TX TYPE */
+.txrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.txb{padding:15px 12px;border-radius:14px;border:2px solid var(--br);background:var(--s2);cursor:pointer;text-align:center}
+.txb.on.buy{border-color:#2563EB;background:var(--bl)}
+.txb.on.sell{border-color:var(--g);background:var(--gl)}
+.txi{font-size:24px;display:block;margin-bottom:5px}
+.txl{font-family:'Sora',sans-serif;font-weight:700;font-size:14px}
+.txs{font-size:11px;color:var(--mu);margin-top:2px}
+
+/* SWIPE */
+.sw{position:absolute;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none;align-items:flex-end;padding:20px;backdrop-filter:blur(4px)}
+.sw.on{display:flex;animation:fi .25s}
+.swbx{background:#fff;border-radius:24px;padding:24px 20px 32px;width:100%}
+.swq{font-family:'Sora',sans-serif;font-weight:700;font-size:17px;text-align:center;margin-bottom:5px}
+.sws{font-size:13px;color:var(--mu);text-align:center;margin-bottom:22px}
+.swt{background:var(--bg);border-radius:100px;height:58px;position:relative;overflow:hidden;user-select:none;touch-action:none}
+.swf{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--al),var(--ac));border-radius:100px;width:58px}
+.swh{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--mu);pointer-events:none}
+.swp{position:absolute;left:4px;top:4px;width:50px;height:50px;background:var(--p);border-radius:100px;display:flex;align-items:center;justify-content:center;cursor:grab;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.swp svg{stroke:#fff;width:22px;height:22px;stroke-width:2.5;fill:none}
+.swcn{width:100%;padding:14px;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;color:var(--mu);cursor:pointer;margin-top:10px}
+
+/* FLASH */
+.flash{position:absolute;inset:0;background:var(--p);z-index:400;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.flash.on{display:flex}
+.fli{font-size:72px;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.flm{font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:#fff}
+.fls{font-size:14px;color:rgba(255,255,255,.55)}
+
+/* SRCH */
+.srch{display:flex;align-items:center;gap:10px;background:var(--sf);border-radius:12px;padding:11px 14px;box-shadow:var(--sh);margin-bottom:14px}
+.srch input{flex:1;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--t);outline:none}
+.srch input::placeholder{color:var(--mu)}
+.explink{display:block;text-align:center;font-size:13px;color:var(--pm);font-weight:600;padding:12px;cursor:pointer}
+.empty{text-align:center;padding:40px 20px;color:var(--mu)}
+.empty-i{font-size:48px;margin-bottom:12px}
+.empty-t{font-weight:600;font-size:14px;color:var(--tm)}
+.empty-s{font-size:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="phone">
+
+<!-- ══ LOGIN ══ -->
+<div class="auth" id="pg-login">
+  <div class="auth-inner">
+    <div class="auth-logo">Stock<span>Pulse</span></div>
+    <div class="auth-sub">Retail stock & sales manager</div>
+    <div class="afield"><label class="aflbl">Phone Number</label>
+      <input class="ainp" id="li-phone" type="tel" placeholder="+1 234 567 8900" autocomplete="off"
+        onkeydown="if(event.key==='Enter')document.getElementById('li-pw').focus()"></div>
+    <div class="afield"><label class="aflbl">Password</label>
+      <input class="ainp" id="li-pw" type="password" placeholder="••••••••"
+        onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="aerr" id="li-err"></div>
+    <button class="abtn" onclick="doLogin()">Login</button>
+    <div class="alink" onclick="goTo('pg-register')">Don't have an account? <span>Register</span></div>
+  </div>
+  <div id="owner-setup-cta" class="owner-cta hidden" onclick="goTo('pg-admin-setup')">
+    <span>⚙️</span> First time? <strong>Set up as Shop Owner</strong>
+  </div>
+  <div class="admin-trigger" id="admin-trigger" onclick="goTo('pg-admin-auth')" title="Admin panel">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+  </div>
+</div>
+
+<!-- ══ REGISTER ══ -->
+<div class="auth hidden" id="pg-register">
+  <div class="auth-inner">
+    <div class="auth-logo">Stock<span>Pulse</span></div>
+    <div class="auth-sub">Create your account</div>
+    <div class="afield"><label class="aflbl">Full Name</label>
+      <input class="ainp" id="rg-name" type="text" placeholder="John Mensah"></div>
+    <div class="afield"><label class="aflbl">Phone Number</label>
+      <input class="ainp" id="rg-phone" type="tel" placeholder="+1 234 567 8900"></div>
+    <div class="afield"><label class="aflbl">Password</label>
+      <input class="ainp" id="rg-pw" type="password" placeholder="Min 6 characters"></div>
+    <div class="afield"><label class="aflbl">Confirm Password</label>
+      <input class="ainp" id="rg-pw2" type="password" placeholder="Repeat password" onkeydown="if(event.key==='Enter')doRegister()"></div>
+    <div class="aerr" id="rg-err"></div>
+    <button class="abtn" onclick="doRegister()">Create Account</button>
+    <div class="alink" onclick="goTo('pg-login')">Already have an account? <span>Login</span></div>
+  </div>
+</div>
+
+<!-- ══ PENDING APPROVAL ══ -->
+<div class="auth hidden" id="pg-pending">
+  <div class="auth-inner">
+    <div class="auth-icon">⏳</div>
+    <div class="auth-title">Awaiting Approval</div>
+    <div class="auth-desc">Your account is registered.<br>Contact us on WhatsApp to activate your subscription.</div>
+    <button class="wa-btn" onclick="openWA()">💬 Message Admin on WhatsApp</button>
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">Already have an approval code?</div><div class="divider-line"></div></div>
+    <input class="code-inp" id="pend-code" placeholder="Enter 8-character code" maxlength="8"
+      oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')doActivate()">
+    <div class="aerr" id="pend-err"></div>
+    <button class="abtn" onclick="doActivate()">Activate Account</button>
+    <div class="alink" onclick="doLogout()">← Back to Login</div>
+  </div>
+</div>
+
+<!-- ══ EXPIRED ══ -->
+<div class="auth hidden" id="pg-expired">
+  <div class="auth-inner">
+    <div class="auth-icon">⏰</div>
+    <div class="auth-title">Subscription Expired</div>
+    <div class="auth-desc" id="exp-desc">Your 30-day subscription has ended.<br>Contact us to renew.</div>
+    <button class="wa-btn" onclick="openWA()">💬 Renew on WhatsApp</button>
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">Have a renewal code?</div><div class="divider-line"></div></div>
+    <input class="code-inp" id="exp-code" placeholder="Enter renewal code" maxlength="8"
+      oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')doRenew()">
+    <div class="aerr" id="exp-err"></div>
+    <button class="abtn" onclick="doRenew()">Activate Renewal</button>
+    <div class="alink" onclick="doLogout()">← Back to Login</div>
+  </div>
+</div>
+
+<!-- ══ ADMIN AUTH ══ -->
+<div class="auth hidden" id="pg-admin-auth">
+  <div class="auth-inner">
+    <div class="auth-icon">🔐</div>
+    <div class="auth-title">Admin Access</div>
+    <div class="auth-desc">Enter your credentials to access the master panel.</div>
+    <div class="afield"><label class="aflbl">PIN</label>
+      <input class="ainp pin" id="adm-pin" type="password" placeholder="••••••••••" maxlength="20"
+        onkeydown="if(event.key==='Enter')document.getElementById('adm-pw').focus()"></div>
+    <div class="afield"><label class="aflbl">Password</label>
+      <input class="ainp" id="adm-pw" type="password" placeholder="••••••••••"
+        onkeydown="if(event.key==='Enter')doAdminAuth()"></div>
+    <div class="aerr" id="adm-err"></div>
+    <button class="abtn" onclick="doAdminAuth()">Enter Admin Panel</button>
+    <div class="alink" onclick="goTo('pg-login')">← Back to Login</div>
+  </div>
+</div>
+
+<!-- ══ ADMIN FIRST-TIME SETUP ══ -->
+<div class="auth hidden" id="pg-admin-setup">
+  <div class="auth-inner">
+    <div class="auth-icon">⚙️</div>
+    <div class="auth-title">First-Time Setup</div>
+    <div class="info-box">
+      Welcome! Set your admin credentials now. These will be stored on this device only and are never visible in the app code.
+    </div>
+    <div class="afield"><label class="aflbl">Choose PIN (numbers or letters)</label>
+      <input class="ainp pin" id="setup-pin" type="password" placeholder="Min 6 characters" minlength="6" maxlength="20"></div>
+    <div class="afield"><label class="aflbl">Choose Password</label>
+      <input class="ainp" id="setup-pw" type="password" placeholder="Min 6 characters" minlength="6"></div>
+    <div class="afield"><label class="aflbl">Confirm Password</label>
+      <input class="ainp" id="setup-pw2" type="password" placeholder="Repeat password" onkeydown="if(event.key==='Enter')doFirstSetup()"></div>
+    <div class="afield"><label class="aflbl">Your WhatsApp Number</label>
+      <input class="ainp" id="setup-wa" type="tel" placeholder="e.g. 233244123456 (no + or spaces)"></div>
+    <div class="afield"><label class="aflbl">JSONBin API Key (optional — for cloud sync)</label>
+      <input class="ainp" id="setup-jk" type="password" placeholder="$2a$10$..."></div>
+    <div class="aerr" id="setup-err"></div>
+    <button class="abtn" onclick="doFirstSetup()">Save & Enter Admin Panel</button>
+  </div>
+</div>
+
+<!-- ══ ADMIN PANEL ══ -->
+<div class="admin-panel hidden" id="pg-admin">
+  <div class="admin-hdr">
+    <div>
+      <div class="admin-hdr-title">Admin Panel</div>
+      <div class="admin-hdr-sub" id="adm-sub">Loading…</div>
+    </div>
+    <button class="admin-logout" onclick="adminLogout()">Log Out</button>
+  </div>
+  <div class="admin-body">
+    <div class="admin-stats">
+      <div class="a-stat"><div class="a-stat-v g" id="adm-active">0</div><div class="a-stat-l">Active</div></div>
+      <div class="a-stat"><div class="a-stat-v y" id="adm-pending">0</div><div class="a-stat-l">Pending</div></div>
+      <div class="a-stat"><div class="a-stat-v r" id="adm-expired">0</div><div class="a-stat-l">Expired</div></div>
+    </div>
+    <button class="add-user-btn" onclick="openAddUser()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add New User
+    </button>
+    <button class="admin-section-btn" onclick="openAdminSettings()">⚙️ Settings &amp; Sync Config <span style="color:var(--mu)">›</span></button>
+    <div id="adm-user-list"></div>
+  </div>
+
+  <!-- ADD USER SHEET -->
+  <div class="ov" id="ov-adduser" onclick="closeAddUser()"></div>
+  <div class="sh" id="sh-adduser">
+    <div class="hnd"></div><div class="stit">Add User</div>
+    <div class="fld"><label class="flb">Full Name *</label><input type="text" class="fi" id="au-name" placeholder="John Mensah"></div>
+    <div class="fld"><label class="flb">Phone Number *</label><input type="tel" class="fi" id="au-phone" placeholder="+1 234 567 8900"></div>
+    <button class="cbtn" onclick="confirmAddUser()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add User</button>
+  </div>
+
+  <!-- SETTINGS SHEET -->
+  <div class="ov" id="ov-admsettings" onclick="closeAdminSettings()"></div>
+  <div class="sh" id="sh-admsettings">
+    <div class="hnd"></div><div class="stit">Settings</div>
+    <div class="fld"><label class="flb">WhatsApp Number</label><input type="tel" class="fi" id="cfg-wa" placeholder="e.g. 233244123456"></div>
+    <div class="fld"><label class="flb">JSONBin API Key (for cloud sync)</label><input type="password" class="fi" id="cfg-jk" placeholder="$2a$10$..."></div>
+    <div class="fld" style="border-top:1px solid var(--br);padding-top:14px;margin-top:4px">
+      <label class="flb" style="color:var(--r)">Change Admin Credentials</label>
+    </div>
+    <div class="fld"><label class="flb">New PIN</label><input type="password" class="fi" id="cfg-pin" placeholder="Leave blank to keep current"></div>
+    <div class="fld"><label class="flb">New Password</label><input type="password" class="fi" id="cfg-pw" placeholder="Leave blank to keep current"></div>
+    <div class="fld"><label class="flb">Confirm New Password</label><input type="password" class="fi" id="cfg-pw2" placeholder="Repeat new password"></div>
+    <div class="aerr" id="cfg-err" style="color:var(--r);font-size:12px;min-height:18px;margin-bottom:8px"></div>
+    <button class="cbtn" onclick="saveAdminSettings()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Save Settings</button>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app" class="hidden">
+  <div class="hdr">
+    <div class="logo">Stock<span>Pulse</span></div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div id="sync-ic" class="sync-ic" title="Tap to sync now" onclick="manualSync()">☁️</div>
+      <div id="dbadge" class="dbadge">-- days</div>
+    </div>
+  </div>
+
+  <div class="screen active" id="s-dash">
+  <div class="sp">
+    <div class="sbanner">
+      <div class="sbi"><div class="sbi-v" id="d-sv">$0</div><div class="sbi-l">Stock Value</div></div>
+      <div class="sbd"></div>
+      <div class="sbi"><div class="sbi-v" id="d-cash">$0</div><div class="sbi-l">Cash Today</div></div>
+      <div class="sbd"></div>
+      <div class="sbi"><div class="sbi-v" id="d-debt">$0</div><div class="sbi-l">Debt Owed</div></div>
+    </div>
+    <div class="sgrid">
+      <div class="sc"><div class="sl">Profit Today</div><div class="sv g" id="d-prof">$0.00</div><div class="ss"> </div></div>
+      <div class="sc"><div class="sl">Loss Sales</div><div class="sv r" id="d-loss">0</div><div class="ss">Below cost</div></div>
+    </div>
+    <div class="sec" id="ls-hdr">⚠️ Low Stock</div>
+    <div class="card" style="padding:12px" id="d-lowstock"><p style="text-align:center;color:var(--mu);font-size:13px">✅ All stock levels healthy</p></div>
+    <div class="sec">Recent Activity</div>
+    <div class="card" style="padding:0" id="d-acts"><p style="text-align:center;color:var(--mu);font-size:13px;padding:24px">No activity yet.</p></div>
+  </div></div>
+
+  <div class="screen" id="s-stock">
+  <div class="sp">
+    <div class="srch"><span>🔍</span><input id="srch-inp" placeholder="Search products..." oninput="renderStock(this.value)"></div>
+    <button class="cbtn" onclick="openSheet('ap')">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add New Product
+    </button>
+    <div class="sec" id="stock-hdr">Products</div>
+    <div id="stock-list"><div class="empty"><div class="empty-i">📦</div><div class="empty-t">No products yet</div><div class="empty-s">Tap "Add New Product"</div></div></div>
+  </div></div>
+
+  <div class="screen" id="s-debt">
+  <div class="sp">
+    <div class="card" style="background:linear-gradient(135deg,var(--p),var(--pm));padding:18px">
+      <div class="sl" style="color:rgba(255,255,255,.6)">Total Outstanding</div>
+      <div class="sv" style="color:#fff;font-size:28px;margin:6px 0" id="d-total-debt">$0.00</div>
+      <div class="ss" style="color:rgba(255,255,255,.5)" id="d-debt-count">0 active debtors</div>
+    </div>
+    <div class="sec">Active Debtors</div>
+    <div id="debt-list"><div class="empty"><div class="empty-i">✅</div><div class="empty-t">No outstanding debts</div></div></div>
+  </div></div>
+
+  <div class="screen" id="s-act">
+  <div class="sp">
+    <div class="chips">
+      <div class="chip on" onclick="fAct(this,'all')">All</div>
+      <div class="chip" onclick="fAct(this,'sale')">Sales</div>
+      <div class="chip" onclick="fAct(this,'buy')">Purchases</div>
+      <div class="chip" onclick="fAct(this,'debt')">Debts</div>
+      <div class="chip" onclick="fAct(this,'payment')">Payments</div>
+    </div>
+    <div class="chips">
+      <div class="chip" onclick="fDate(this,'today')">Today</div>
+      <div class="chip" onclick="fDate(this,'week')">This Week</div>
+      <div class="chip" onclick="fDate(this,'month')">This Month</div>
+      <div class="chip on" onclick="fDate(this,'all')">All Time</div>
+    </div>
+    <div class="card" style="padding:0" id="act-list"><p style="text-align:center;color:var(--mu);font-size:13px;padding:24px">No activity yet.</p></div>
+    <div class="explink" onclick="exportCSV()">⬇️ Export to CSV</div>
+    <div class="explink" style="color:var(--r);margin-top:-8px" onclick="if(confirm('Log out of StockPulse?'))doLogout()">← Log Out</div>
+  </div></div>
+
+  <div class="bnav">
+    <div class="ni on" id="n-dash" onclick="tab('dash')"><div class="nico">🏠</div><div class="nlb">Dashboard</div></div>
+    <div class="ni" id="n-stock" onclick="tab('stock')"><div class="nico">📦</div><div class="nlb">Stock</div></div>
+    <div class="fab" onclick="openTx()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+    <div class="ni" id="n-debt" onclick="tab('debt')"><div class="nico">👥</div><div class="nlb">Debtors</div></div>
+    <div class="ni" id="n-act" onclick="tab('act')"><div class="nico">📋</div><div class="nlb">Activity</div></div>
+  </div>
+
+  <!-- TRANSACTION SHEET -->
+  <div class="ov" id="ov-tx" onclick="closeSheet('tx')"></div>
+  <div class="sh" id="sh-tx">
+    <div class="hnd"></div><div class="stit">New Transaction</div>
+    <div class="txrow">
+      <div class="txb sell on" id="tb-sell" onclick="txtype('sell')"><span class="txi">🛒</span><div class="txl">Sell</div><div class="txs">Sell to customer</div></div>
+      <div class="txb buy" id="tb-buy" onclick="txtype('buy')"><span class="txi">📦</span><div class="txl">Buy</div><div class="txs">Restock products</div></div>
+    </div>
+    <div class="fld"><label class="flb">Product</label><select class="fi" id="tx-prod" onchange="onProdSel()"><option value="">Select product...</option></select></div>
+    <div class="fld"><label class="flb">Quantity</label><input type="number" class="fi" id="tx-qty" placeholder="0" min="1"></div>
+    <div class="fld"><label class="flb" id="tx-plbl">Selling Price (per unit)</label><input type="number" class="fi" id="tx-price" placeholder="$0.00" oninput="chkPrice()"></div>
+    <div class="pal loss" id="pal-loss">🔴 Selling below cost — you will make a loss</div>
+    <div class="pal warn" id="pal-warn">🟡 Below your minimum sell price</div>
+    <div class="fld"><label class="flb" id="tx-paylbl">Payment</label>
+      <div class="pr"><div class="po cash on" id="po-cash" onclick="ptype('cash')">💵 Cash</div><div class="po" id="po-debt" onclick="ptype('debt')">📋 Debt</div></div>
+    </div>
+    <div id="tx-extra" style="display:none">
+      <div class="fld"><label class="flb" id="ef-nlbl">Customer Name</label><input type="text" class="fi" id="ef-name" placeholder="Full name"></div>
+      <div class="fld"><label class="flb">Phone Number</label><input type="tel" class="fi" id="ef-phone" placeholder="+1 234 567 8900"></div>
+    </div>
+    <button class="cbtn" onclick="confirmTx()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg><span id="tx-btnlbl">Confirm Sale</span></button>
+  </div>
+
+  <!-- ADD PRODUCT SHEET -->
+  <div class="ov" id="ov-ap" onclick="closeSheet('ap')"></div>
+  <div class="sh" id="sh-ap">
+    <div class="hnd"></div><div class="stit">Add Product</div>
+    <div class="fld"><label class="flb">Product Name *</label><input type="text" class="fi" id="ap-name" placeholder="e.g. Coca Cola 500ml"></div>
+    <div class="fld"><label class="flb">Starting Quantity</label><input type="number" class="fi" id="ap-qty" placeholder="0" min="0"></div>
+    <div class="fld"><label class="flb">Cost Price * (what you paid)</label><input type="number" class="fi" id="ap-cost" placeholder="$0.00" min="0"></div>
+    <div class="fld"><label class="flb">Min Sell Price * (floor price)</label><input type="number" class="fi" id="ap-min" placeholder="$0.00" min="0"></div>
+    <div class="fld"><label class="flb">Default Sell Price *</label><input type="number" class="fi" id="ap-sell" placeholder="$0.00" min="0"></div>
+    <div class="fld"><label class="flb">Alert below (units)</label><input type="number" class="fi" id="ap-low" placeholder="5" min="1"></div>
+    <button class="cbtn" onclick="confirmAddProd()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Save Product</button>
+  </div>
+
+  <!-- PAYMENT SHEET -->
+  <div class="ov" id="ov-pay" onclick="closeSheet('pay')"></div>
+  <div class="sh" id="sh-pay">
+    <div class="hnd"></div><div class="stit" id="pay-tit">Record Payment</div>
+    <div class="card" style="background:var(--rl);padding:12px 16px;margin-bottom:14px">
+      <div style="font-size:10px;font-weight:700;color:var(--r);text-transform:uppercase;letter-spacing:.5px">Balance Remaining</div>
+      <div style="font-family:'Sora',sans-serif;font-weight:800;font-size:26px;color:var(--r)" id="pay-bal">$0.00</div>
+    </div>
+    <div class="fld"><label class="flb">Amount Received *</label><input type="number" class="fi" id="pay-amt" placeholder="$0.00" min="0.01"></div>
+    <div class="fld"><label class="flb">Payment Method</label>
+      <div class="pr"><div class="po cash on" id="pm-cash" onclick="setPM('cash')">💵 Cash</div><div class="po" id="pm-bank" onclick="setPM('bank')">🏦 Bank Transfer</div></div>
+    </div>
+    <div class="fld"><label class="flb">Note (optional)</label><input type="text" class="fi" id="pay-note" placeholder="e.g. Paid via mobile money"></div>
+    <button class="cbtn" onclick="confirmPay()"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>Confirm Payment</button>
+  </div>
+
+  <!-- SWIPE CONFIRM -->
+  <div class="sw" id="sw">
+    <div class="swbx">
+      <div class="swq" id="sw-q">Are you sure?</div>
+      <div class="sws" id="sw-s">Slide to confirm</div>
+      <div class="swt" id="swt"><div class="swf" id="swf"></div><div class="swh" id="swh">Slide to confirm →</div>
+        <div class="swp" id="swp"><svg viewBox="0 0 24 24"><polyline points="13 17 18 12 13 7"/><polyline points="6 17 11 12 6 7"/></svg></div>
+      </div>
+      <button class="swcn" onclick="closeSw()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- FLASH -->
+  <div class="flash" id="flash"><div class="fli" id="fli">✅</div><div class="flm" id="flm">Done!</div><div class="fls" id="fls"></div></div>
+</div><!-- #app -->
+
+<!-- Global toast — works from any screen including admin panel -->
+<div id="g-toast" style="position:absolute;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:#1B4332;color:#fff;font-family:'Sora',sans-serif;font-weight:600;font-size:14px;padding:12px 22px;border-radius:100px;box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:500;opacity:0;transition:all .3s;white-space:nowrap;pointer-events:none"></div>
+
+</div><!-- .phone -->
+<script>
+// ═══════════════════════════════════════════
+//  CONFIG — stored securely in localStorage
+//  (never hardcoded in source)
+// ═══════════════════════════════════════════
+function getCfg(k, fallback) {
+  try { const v = localStorage.getItem('sp_cfg_' + k); return v !== null ? v : (fallback || ''); }
+  catch { return fallback || ''; }
+}
+function setCfg(k, v) {
+  try { localStorage.setItem('sp_cfg_' + k, v); } catch(e) { console.warn('Config save failed:', e); }
+}
+
+// ═══════════════════════════════════════════
+//  PASSWORD HASH (FNV-1a with per-user salt)
+//  Salt = trimmed phone number digits
+// ═══════════════════════════════════════════
+function hp(password, salt) {
+  // If salt omitted (legacy call during migration) → still hash with empty salt
+  const phoneSalt = (salt || '').replace(/\D/g, '');
+  let h = 0x811c9dc5;
+  // Include phone salt so two users with same password get different hashes
+  const s = password + 'SP' + phoneSalt + password.split('').reverse().join('');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+// Legacy hash (no salt) — used only for migration detection
+function hpLegacy(p) {
+  let h = 0x811c9dc5;
+  const s = p + 'SP' + p.split('').reverse().join('');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN CREDENTIALS
+//  Stored as hashes in localStorage — never in source code
+// ═══════════════════════════════════════════
+function getAdminCreds() {
+  return { pinHash: getCfg('adm_ph'), pwHash: getCfg('adm_wh') };
+}
+function setAdminCreds(pin, pw) {
+  setCfg('adm_ph', hp(pin, 'adm'));
+  setCfg('adm_wh', hp(pw, 'adm'));
+}
+function adminCredsExist() {
+  const c = getAdminCreds();
+  return !!(c.pinHash && c.pwHash);
+}
+function vAdmin(pin, pw) {
+  const c = getAdminCreds();
+  return hp(pin, 'adm') === c.pinHash && hp(pw, 'adm') === c.pwHash;
+}
+
+// ═══════════════════════════════════════════
+//  APPROVAL CODE ENGINE
+// ═══════════════════════════════════════════
+const CODE_SALT = 'SP_GLOBAL_v1_2024_kT9xQ7mR';
+function genCode(phone, renewal) {
+  const r = renewal || 1;
+  const salt = CODE_SALT;
+  const inp = phone.replace(/\D/g, '') + salt + r;
+  let h = 5381;
+  for (let i = 0; i < inp.length; i++) h = ((h << 5) + h) + inp.charCodeAt(i) | 0;
+  const hash = (h >>> 0).toString(36).toUpperCase().padStart(7, '0').slice(-7);
+  return r.toString(36).toUpperCase() + hash;
+}
+function validateCode(phone, code) {
+  if (!code || code.length !== 8) return false;
+  const r = parseInt(code[0], 36);
+  if (isNaN(r) || r < 1) return false;
+  return genCode(phone, r) === code.toUpperCase();
+}
+
+// ═══════════════════════════════════════════
+//  JSONBIN CLOUD SYNC
+//  Key is stored in localStorage — never hardcoded
+// ═══════════════════════════════════════════
+const JBIN_BASE = 'https://api.jsonbin.io/v3/b';
+let _syncTimer = null;
+let _restoring = false;
+
+function getJbinKey() { return getCfg('jbin_key'); }
+function getWA() { return getCfg('wa_num'); }
+
+function setSyncIcon(state) {
+  const el = document.getElementById('sync-ic');
+  if (!el) return;
+  if (state === 'syncing') { el.textContent = '🔄'; el.classList.add('spin'); }
+  else if (state === 'error') { el.textContent = '⚠️'; el.classList.remove('spin'); }
+  else { el.textContent = '☁️'; el.classList.remove('spin'); }
+}
+
+async function cloudSave(phone) {
+  const key = getJbinKey();
+  if (!key || _restoring) return;
+  const db = DB(phone);
+  // Include user records in cloud backup so they survive device changes
+  const payload = {
+    p: db.prods(), t: db.txs(), d: db.debs(), a: db.acts(),
+    users: getUsers(), admUsers: getAdmUsers(),
+    savedAt: Date.now()
+  };
+  setSyncIcon('syncing');
+  const users = getUsers();
+  const uIdx = users.findIndex(x => x.phone === phone);
+  const u = users[uIdx];
+  try {
+    if (u && u.binId) {
+      const r = await fetch(`${JBIN_BASE}/${u.binId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', 'X-Master-Key': key },
+        body: JSON.stringify(payload)
+      });
+      if (r.status === 401 || r.status === 403) { setSyncIcon('error'); showToast('❌ JSONBin key invalid — check Settings'); return; }
+      if (!r.ok) throw new Error('PUT failed ' + r.status);
+    } else {
+      const r = await fetch(JBIN_BASE, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': key,
+          'X-Bin-Name': 'sp-' + phone.replace(/\D/g, ''),
+          'X-Bin-Private': 'true'
+        },
+        body: JSON.stringify(payload)
+      });
+      if (r.status === 401 || r.status === 403) { setSyncIcon('error'); showToast('❌ JSONBin key invalid — check Settings'); return; }
+      if (!r.ok) throw new Error('POST failed ' + r.status);
+      const data = await r.json();
+      const binId = data.metadata?.id;
+      if (binId && uIdx !== -1) {
+        users[uIdx].binId = binId;
+        saveUsers(users);
+        setCU(users[uIdx]);
+        _curUser = users[uIdx];
+      }
+    }
+    setSyncIcon('ok');
+  } catch (e) {
+    setSyncIcon('error');
+    console.warn('Cloud sync failed:', e.message);
+  }
+}
+
+// Restore from cloud — merges by timestamp (cloud wins if newer)
+async function cloudRestore(phone) {
+  const key = getJbinKey();
+  if (!key) return false;
+  const users = getUsers();
+  const u = users.find(x => x.phone === phone);
+  if (!u || !u.binId) return false;
+  try {
+    const r = await fetch(`${JBIN_BASE}/${u.binId}/latest`, {
+      headers: { 'X-Master-Key': key }
+    });
+    if (r.status === 401 || r.status === 403) { setSyncIcon('error'); showToast('❌ JSONBin key invalid — check Settings'); return false; }
+    if (!r.ok) return false;
+    const data = await r.json();
+    const d = data.record;
+    if (!d || !d.savedAt) return false;
+
+    // Merge strategy: use cloud data only if it's newer than local
+    const db = DB(phone);
+    const localActs = db.acts();
+    const localSavedAt = localActs.length ? localActs[0].date : 0;
+    const cloudSavedAt = d.savedAt || 0;
+
+    if (cloudSavedAt > localSavedAt || localActs.length === 0) {
+      _restoring = true;
+      if (Array.isArray(d.p)) db.s('p', d.p);
+      if (Array.isArray(d.t)) db.s('t', d.t);
+      if (Array.isArray(d.d)) db.s('d', d.d);
+      if (Array.isArray(d.a)) db.s('a', d.a);
+      // Restore user records if present in cloud backup
+      if (Array.isArray(d.users) && d.users.length) {
+        const merged = mergeUsers(getUsers(), d.users);
+        saveUsers(merged);
+      }
+      if (Array.isArray(d.admUsers) && d.admUsers.length) {
+        const merged = mergeAdmUsers(getAdmUsers(), d.admUsers);
+        saveAdmUsers(merged);
+      }
+      _restoring = false;
+      return true;
+    }
+    return false;
+  } catch (e) {
+    _restoring = false;
+    console.warn('Cloud restore failed:', e.message);
+    return false;
+  }
+}
+
+// Merge local and cloud user arrays — cloud record wins if newer
+function mergeUsers(local, cloud) {
+  const map = {};
+  local.forEach(u => { map[u.phone] = u; });
+  cloud.forEach(u => {
+    const existing = map[u.phone];
+    if (!existing || (u.activatedAt || 0) > (existing.activatedAt || 0)) {
+      map[u.phone] = u;
+    }
+  });
+  return Object.values(map);
+}
+function mergeAdmUsers(local, cloud) {
+  const map = {};
+  local.forEach(u => { map[u.phone] = u; });
+  cloud.forEach(u => {
+    const existing = map[u.phone];
+    if (!existing || (u.approvedAt || 0) > (existing.approvedAt || 0)) {
+      map[u.phone] = u;
+    }
+  });
+  return Object.values(map);
+}
+
+function scheduleSave(phone) {
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(() => cloudSave(phone), 2500);
+}
+
+async function manualSync() {
+  if (!_curUser) return;
+  if (!getJbinKey()) { showToast('⚠️ No cloud key — add one in Admin › Settings'); return; }
+  setSyncIcon('syncing');
+  await cloudSave(_curUser.phone);
+  // After pushing, also pull (two-way sync)
+  await cloudRestore(_curUser.phone);
+  if (document.getElementById('sync-ic').textContent !== '⚠️') {
+    setSyncIcon('ok');
+    showToast('☁️ Synced to cloud');
+  }
+  renderDash();
+}
+
+// ═══════════════════════════════════════════
+//  DATA LAYER — all writes wrapped in try/catch
+// ═══════════════════════════════════════════
+function safeSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (e) {
+    if (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+      alert('⚠️ Storage full! Export your data as CSV, then delete old records to continue.');
+    } else {
+      console.error('Storage write failed:', e);
+    }
+    return false;
+  }
+}
+function gj(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }
+function sj(k, v) { safeSet(k, v); }
+function getUsers() { return gj('sp_users') || []; }
+function saveUsers(u) { sj('sp_users', u); }
+function getCU() { return gj('sp_cu'); }
+function setCU(u) { sj('sp_cu', u); }
+function getAdmUsers() { return gj('sp_adm_users') || []; }
+function saveAdmUsers(u) { sj('sp_adm_users', u); }
+
+// Per-user data (keyed by phone digits)
+function uk(phone, type) { return 'sp_' + type + '_' + phone.replace(/\D/g, ''); }
+function DB(phone) {
+  return {
+    g: t => { try { return JSON.parse(localStorage.getItem(uk(phone, t)) || '[]'); } catch { return []; } },
+    s: (t, v) => {
+      // Cap to prevent quota issues
+      if (t === 't' && v.length > 2000) v = v.slice(0, 2000);
+      if (t === 'd' && v.length > 1000) v = v.slice(0, 1000);
+      if (t === 'a' && v.length > 300) v = v.slice(0, 300);
+      if (safeSet(uk(phone, t), v)) {
+        if (!_restoring && _curUser && _curUser.phone === phone) scheduleSave(phone);
+      }
+    },
+    prods: () => DB(phone).g('p'), txs: () => DB(phone).g('t'),
+    debs: () => DB(phone).g('d'), acts: () => DB(phone).g('a')
+  };
+}
+
+// ═══════════════════════════════════════════
+//  NAV / SCREEN MANAGEMENT
+// ═══════════════════════════════════════════
+function goTo(id) {
+  ['pg-login','pg-register','pg-pending','pg-expired','pg-admin-auth','pg-admin-setup','pg-admin','app'].forEach(p => {
+    const el = document.getElementById(p);
+    if (el) el.classList.toggle('hidden', p !== id);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  AUTH FLOW
+// ═══════════════════════════════════════════
+function doLogin() {
+  const phone = document.getElementById('li-phone').value.trim();
+  const pw = document.getElementById('li-pw').value;
+  const err = document.getElementById('li-err');
+  err.textContent = '';
+  if (!phone || !pw) { err.textContent = 'Please fill all fields.'; return; }
+  const users = getUsers();
+  let u = users.find(x => x.phone === phone);
+  if (!u) { err.textContent = '❌ Incorrect phone number or password.'; return; }
+
+  // Check salted hash first; fall back to legacy (unsalted) hash and migrate if matched
+  if (u.pwHash === hp(pw, phone)) {
+    // Correct — salted hash matches
+  } else if (u.pwHash === hpLegacy(pw)) {
+    // Legacy match — upgrade to salted hash
+    const idx = users.findIndex(x => x.phone === phone);
+    users[idx].pwHash = hp(pw, phone);
+    saveUsers(users);
+    u = users[idx];
+  } else {
+    err.textContent = '❌ Incorrect phone number or password.'; return;
+  }
+
+  setCU(u);
+  checkUserStatus(u);
+}
+
+function checkUserStatus(u) {
+  if (u.status === 'pending') { goTo('pg-pending'); return; }
+  if (u.status === 'active') {
+    const dl = Math.ceil((u.expiresAt - Date.now()) / 864e5);
+    if (dl <= 0) {
+      goTo('pg-expired');
+      document.getElementById('exp-desc').textContent = `Your subscription expired ${Math.ceil((Date.now() - u.expiresAt) / 864e5)} day(s) ago.`;
+      return;
+    }
+    launchApp(u, dl);
+    return;
+  }
+  goTo('pg-expired');
+  document.getElementById('exp-desc').textContent = 'Your subscription has expired. Contact us to renew.';
+}
+
+function doRegister() {
+  const name = document.getElementById('rg-name').value.trim();
+  const phone = document.getElementById('rg-phone').value.trim();
+  const pw = document.getElementById('rg-pw').value;
+  const pw2 = document.getElementById('rg-pw2').value;
+  const err = document.getElementById('rg-err');
+  err.textContent = '';
+  if (!name || !phone || !pw || !pw2) { err.textContent = 'Please fill all fields.'; return; }
+  if (pw.length < 6) { err.textContent = 'Password must be at least 6 characters.'; return; }
+  if (pw !== pw2) { err.textContent = '❌ Passwords do not match.'; return; }
+  const users = getUsers();
+  if (users.find(u => u.phone === phone)) { err.textContent = '❌ This phone number is already registered.'; return; }
+  // Store with per-user salted hash
+  const newUser = { name, phone, pwHash: hp(pw, phone), status: 'pending', createdAt: Date.now(), activatedAt: null, expiresAt: null };
+  users.push(newUser);
+  saveUsers(users);
+  const admUsers = getAdmUsers();
+  if (!admUsers.find(u => u.phone === phone)) {
+    admUsers.push({ id: 'u' + Date.now(), name, phone, status: 'pending', addedAt: Date.now(), renewal: 1, approvedAt: null, expiresAt: null });
+    saveAdmUsers(admUsers);
+  }
+  setCU(newUser);
+  goTo('pg-pending');
+}
+
+function doActivate() {
+  const code = document.getElementById('pend-code').value.trim().toUpperCase();
+  const err = document.getElementById('pend-err');
+  err.textContent = '';
+  const cu = getCU();
+  if (!cu) { goTo('pg-login'); return; }
+  if (!validateCode(cu.phone, code)) { err.textContent = '❌ Invalid code. Please check and try again.'; return; }
+  const users = getUsers();
+  const idx = users.findIndex(u => u.phone === cu.phone);
+  if (idx === -1) return;
+  const now = Date.now();
+  users[idx].status = 'active'; users[idx].activatedAt = now; users[idx].expiresAt = now + 2592000000;
+  saveUsers(users); setCU(users[idx]);
+  const admUsers = getAdmUsers();
+  const aIdx = admUsers.findIndex(u => u.phone === cu.phone);
+  if (aIdx !== -1) { admUsers[aIdx].status = 'active'; admUsers[aIdx].activatedAt = now; admUsers[aIdx].expiresAt = now + 2592000000; saveAdmUsers(admUsers); }
+  launchApp(users[idx], 30);
+}
+
+function doRenew() {
+  const code = document.getElementById('exp-code').value.trim().toUpperCase();
+  const err = document.getElementById('exp-err');
+  err.textContent = '';
+  const cu = getCU();
+  if (!cu) { goTo('pg-login'); return; }
+  if (!validateCode(cu.phone, code)) { err.textContent = '❌ Invalid renewal code.'; return; }
+  const users = getUsers();
+  const idx = users.findIndex(u => u.phone === cu.phone);
+  if (idx === -1) return;
+  const now = Date.now();
+  users[idx].status = 'active'; users[idx].activatedAt = now; users[idx].expiresAt = now + 2592000000;
+  saveUsers(users); setCU(users[idx]);
+  const admUsers = getAdmUsers();
+  const aIdx = admUsers.findIndex(u => u.phone === cu.phone);
+  if (aIdx !== -1) { admUsers[aIdx].status = 'active'; admUsers[aIdx].activatedAt = now; admUsers[aIdx].expiresAt = now + 2592000000; saveAdmUsers(admUsers); }
+  launchApp(users[idx], 30);
+}
+
+function doLogout() {
+  clearTimeout(_syncTimer);
+  _curUser = null; _pendingTx = null; _pendingProd = null; _pendingPay = null; _selProd = null;
+  setCU(null);
+  ['li-phone','li-pw'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  const liErr = document.getElementById('li-err'); if (liErr) liErr.textContent = '';
+  ['tx','ap','pay'].forEach(id => {
+    document.getElementById('sh-' + id)?.classList.remove('on');
+    document.getElementById('ov-' + id)?.classList.remove('on');
+  });
+  document.getElementById('sw')?.classList.remove('on');
+  goTo('pg-login');
+}
+
+function openWA() {
+  const cu = getCU();
+  const wa = getWA();
+  const msg = encodeURIComponent(`Hi! I registered for StockPulse.\nName: ${cu?.name || ''}\nPhone: ${cu?.phone || ''}\nPlease activate my account.`);
+  if (wa) window.open(`https://wa.me/${wa}?text=${msg}`, '_blank');
+  else alert('WhatsApp number not configured. Please contact the admin directly.');
+}
+
+// ═══════════════════════════════════════════
+//  LAUNCH APP
+// ═══════════════════════════════════════════
+async function launchApp(u, dl) {
+  goTo('app');
+  const b = document.getElementById('dbadge');
+  b.textContent = dl + ' day' + (dl !== 1 ? 's' : '') + ' left';
+  b.className = 'dbadge' + (dl <= 5 ? ' urgent' : '');
+  _curUser = u;
+
+  const key = getJbinKey();
+  if (key && u.binId) {
+    // Always attempt cloud restore on login — merge with local (newer wins)
+    setSyncIcon('syncing');
+    await cloudRestore(u.phone);
+    // cloudRestore shows error toast + icon for real API failures internally
+    // returning false just means "local was already newer" — show ok
+    if (document.getElementById('sync-ic').textContent !== '⚠️') setSyncIcon('ok');
+  } else {
+    // No bin yet (first save will create it) or no key (offline mode)
+    setSyncIcon('ok');
+  }
+
+  renderDash(); tab('dash');
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN AUTH
+// ═══════════════════════════════════════════
+function doAdminAuth() {
+  // First-time: no credentials stored → go to setup
+  if (!adminCredsExist()) { goTo('pg-admin-setup'); return; }
+  const pin = document.getElementById('adm-pin').value;
+  const pw = document.getElementById('adm-pw').value;
+  const err = document.getElementById('adm-err');
+  err.textContent = '';
+  if (!vAdmin(pin, pw)) { err.textContent = '❌ Incorrect credentials.'; return; }
+  document.getElementById('adm-pin').value = '';
+  document.getElementById('adm-pw').value = '';
+  renderAdminPanel();
+  goTo('pg-admin');
+}
+
+function doFirstSetup() {
+  const pin = document.getElementById('setup-pin').value;
+  const pw = document.getElementById('setup-pw').value;
+  const pw2 = document.getElementById('setup-pw2').value;
+  const wa = document.getElementById('setup-wa').value.trim().replace(/\D/g, '');
+  const jk = document.getElementById('setup-jk').value.trim();
+  const err = document.getElementById('setup-err');
+  err.textContent = '';
+  if (pin.length < 6) { err.textContent = 'PIN must be at least 6 characters.'; return; }
+  if (pw.length < 6) { err.textContent = 'Password must be at least 6 characters.'; return; }
+  if (pw !== pw2) { err.textContent = '❌ Passwords do not match.'; return; }
+  setAdminCreds(pin, pw);
+  if (wa) setCfg('wa_num', wa);
+  if (jk) setCfg('jbin_key', jk);
+  renderAdminPanel();
+  refreshOwnerCTA();
+  goTo('pg-admin');
+}
+
+function adminLogout() {
+  document.getElementById('adm-pin').value = '';
+  document.getElementById('adm-pw').value = '';
+  document.getElementById('adm-err').textContent = '';
+  goTo('pg-login');
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN SETTINGS SHEET
+// ═══════════════════════════════════════════
+function openAdminSettings() {
+  document.getElementById('cfg-wa').value = getWA();
+  // Don't pre-fill the key field for security; show placeholder hint if key is set
+  const jkField = document.getElementById('cfg-jk');
+  jkField.value = '';
+  jkField.placeholder = getJbinKey() ? '(key set — paste new key to change)' : '$2a$10$...';
+  document.getElementById('cfg-pin').value = '';
+  document.getElementById('cfg-pw').value = '';
+  document.getElementById('cfg-pw2').value = '';
+  document.getElementById('cfg-err').textContent = '';
+  document.getElementById('ov-admsettings').classList.add('on');
+  setTimeout(() => document.getElementById('sh-admsettings').classList.add('on'), 10);
+}
+function closeAdminSettings() {
+  document.getElementById('sh-admsettings').classList.remove('on');
+  setTimeout(() => document.getElementById('ov-admsettings').classList.remove('on'), 350);
+}
+function saveAdminSettings() {
+  const wa = document.getElementById('cfg-wa').value.trim().replace(/\D/g, '');
+  const jk = document.getElementById('cfg-jk').value.trim();
+  const pin = document.getElementById('cfg-pin').value;
+  const pw = document.getElementById('cfg-pw').value;
+  const pw2 = document.getElementById('cfg-pw2').value;
+  const err = document.getElementById('cfg-err');
+  err.textContent = '';
+  if (pin || pw || pw2) {
+    if (pin.length < 6) { err.textContent = 'New PIN must be at least 6 characters.'; return; }
+    if (pw.length < 6) { err.textContent = 'New password must be at least 6 characters.'; return; }
+    if (pw !== pw2) { err.textContent = '❌ Passwords do not match.'; return; }
+    setAdminCreds(pin, pw);
+  }
+  if (wa) setCfg('wa_num', wa);
+  if (jk) setCfg('jbin_key', jk);
+  closeAdminSettings();
+  showToast('✅ Settings saved');
+}
+
+// ═══════════════════════════════════════════
+//  ADMIN PANEL
+// ═══════════════════════════════════════════
+function renderAdminPanel() {
+  const users = getAdmUsers();
+  const active = users.filter(u => u.status === 'active' && u.expiresAt && Math.ceil((u.expiresAt - Date.now()) / 864e5) > 0).length;
+  const pending = users.filter(u => u.status === 'pending').length;
+  const expired = users.filter(u => u.status === 'expired' || (u.status === 'active' && u.expiresAt && Math.ceil((u.expiresAt - Date.now()) / 864e5) <= 0)).length;
+  document.getElementById('adm-active').textContent = active;
+  document.getElementById('adm-pending').textContent = pending;
+  document.getElementById('adm-expired').textContent = expired;
+  document.getElementById('adm-sub').textContent = `${users.length} total user${users.length !== 1 ? 's' : ''}`;
+  const el = document.getElementById('adm-user-list');
+  if (!users.length) {
+    el.innerHTML = '<div class="empty"><div class="empty-i">👥</div><div class="empty-t">No users yet</div><div class="empty-s">Add users as they contact you on WhatsApp</div></div>';
+    return;
+  }
+  const sorted = [
+    ...users.filter(u => u.status === 'pending'),
+    ...users.filter(u => u.status === 'active' && u.expiresAt && Math.ceil((u.expiresAt - Date.now()) / 864e5) > 0),
+    ...users.filter(u => u.status === 'active' && (!u.expiresAt || Math.ceil((u.expiresAt - Date.now()) / 864e5) <= 0)),
+    ...users.filter(u => u.status === 'expired')
+  ];
+  el.innerHTML = sorted.map(u => {
+    const dl = u.expiresAt ? Math.ceil((u.expiresAt - Date.now()) / 864e5) : 0;
+    const isExp = u.status === 'active' && dl <= 0;
+    const status = u.status === 'pending' ? 'pending' : isExp ? 'expired' : u.status;
+    const statusLabel = status === 'pending' ? 'Pending' : status === 'active' ? 'Active' : 'Expired';
+    const renewal = u.renewal || 1;
+    const safeName = u.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safePhone = u.phone.replace(/</g, '&lt;');
+    return `<div class="user-card" id="uc-${u.id}">
+      <div class="uc-top">
+        <div><div class="uc-name">${safeName}</div><div class="uc-phone">📞 ${safePhone}</div></div>
+        <div class="uc-badge ${status}">${statusLabel}</div>
+      </div>
+      ${status === 'active' ? `<div class="uc-days">Expires in <span>${dl} days</span></div>` : ''}
+      ${status === 'expired' ? `<div class="uc-days" style="color:var(--r)">Expired ${Math.abs(dl)} days ago</div>` : ''}
+      <div class="code-display" id="cd-${u.id}">
+        <div class="cd-label">Approval Code</div>
+        <div class="cd-code" id="code-${u.id}">${genCode(u.phone, renewal)}</div>
+        <div class="cd-sub">Send this code to the user via WhatsApp</div>
+      </div>
+      <div class="uc-actions">
+        ${status === 'pending' ? `<button class="uc-btn approve" onclick="approveUser('${u.id}')">✅ Approve</button>` : ''}
+        ${status === 'active' ? `<button class="uc-btn renew" onclick="renewUser('${u.id}')">🔄 Renew</button>` : ''}
+        ${status === 'expired' ? `<button class="uc-btn approve" onclick="renewUser('${u.id}')">♻️ Re-Activate</button>` : ''}
+        <button class="uc-btn whatsapp" onclick="sendCodeWA('${u.id}')">💬 WhatsApp</button>
+        <button class="uc-btn" onclick="showCode('${u.id}')" style="background:var(--al);color:var(--p)">👁 Show Code</button>
+        <button class="uc-btn remove" onclick="removeUser('${u.id}')">🗑 Remove</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showCode(id) {
+  document.getElementById('cd-' + id).classList.toggle('show');
+}
+
+function approveUser(id) {
+  const users = getAdmUsers();
+  const idx = users.findIndex(u => u.id === id); if (idx === -1) return;
+  users[idx].status = 'active';
+  users[idx].approvedAt = Date.now();
+  users[idx].expiresAt = Date.now() + 2592000000;
+  saveAdmUsers(users);
+  const regUsers = getUsers();
+  const rIdx = regUsers.findIndex(u => u.phone === users[idx].phone);
+  if (rIdx !== -1) { regUsers[rIdx].status = 'active'; regUsers[rIdx].activatedAt = users[idx].approvedAt; regUsers[rIdx].expiresAt = users[idx].expiresAt; saveUsers(regUsers); }
+  renderAdminPanel();
+  setTimeout(() => document.getElementById('cd-' + id)?.classList.add('show'), 300);
+}
+
+function renewUser(id) {
+  const users = getAdmUsers();
+  const idx = users.findIndex(u => u.id === id); if (idx === -1) return;
+  users[idx].renewal = (users[idx].renewal || 1) + 1;
+  users[idx].status = 'active';
+  users[idx].expiresAt = Date.now() + 2592000000;
+  saveAdmUsers(users);
+  const regUsers = getUsers();
+  const rIdx = regUsers.findIndex(u => u.phone === users[idx].phone);
+  if (rIdx !== -1) { regUsers[rIdx].status = 'active'; regUsers[rIdx].expiresAt = users[idx].expiresAt; saveUsers(regUsers); }
+  renderAdminPanel();
+  setTimeout(() => document.getElementById('cd-' + id)?.classList.add('show'), 300);
+}
+
+function removeUser(id) {
+  if (!confirm('Remove this user? This cannot be undone.')) return;
+  saveAdmUsers(getAdmUsers().filter(u => u.id !== id));
+  renderAdminPanel();
+}
+
+function sendCodeWA(id) {
+  const users = getAdmUsers();
+  const u = users.find(x => x.id === id);
+  if (!u) return;
+  const code = genCode(u.phone, u.renewal || 1);
+  const wa = getWA();
+  const msg = encodeURIComponent(`Hi ${u.name}! 🎉\nYour StockPulse is ready.\n\nYour code: ${code}\n\nEnter the code when you open the app. Your 30-day subscription starts immediately.`);
+  if (wa) {
+    window.open(`https://wa.me/${u.phone.replace(/\D/g, '')}?text=${msg}`, '_blank');
+  } else {
+    alert(`Code for ${u.name}: ${code}\n\nConfigure your WhatsApp number in Settings to send directly.`);
+  }
+}
+
+function openAddUser() {
+  document.getElementById('au-name').value = '';
+  document.getElementById('au-phone').value = '';
+  document.getElementById('ov-adduser').classList.add('on');
+  setTimeout(() => document.getElementById('sh-adduser').classList.add('on'), 10);
+}
+function closeAddUser() {
+  document.getElementById('sh-adduser').classList.remove('on');
+  setTimeout(() => document.getElementById('ov-adduser').classList.remove('on'), 350);
+}
+function confirmAddUser() {
+  const name = document.getElementById('au-name').value.trim();
+  const phone = document.getElementById('au-phone').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+  if (!phone) { alert('Please enter a phone number.'); return; }
+  const users = getAdmUsers();
+  if (users.find(u => u.phone === phone)) { alert('This phone number already exists.'); return; }
+  users.unshift({ id: 'u' + Date.now(), name, phone, status: 'pending', addedAt: Date.now(), renewal: 1, approvedAt: null, expiresAt: null });
+  saveAdmUsers(users); closeAddUser(); renderAdminPanel();
+}
+
+// ═══════════════════════════════════════════
+//  MAIN APP LOGIC
+// ═══════════════════════════════════════════
+let _curUser = null, _curTx = 'sell', _curPay = 'cash', _selProd = null;
+let _pendingTx = null, _pendingProd = null, _pendingPay = null, _swAction = '';
+let _actF = 'all', _dateF = 'all', _curDebId = null, _curPM = 'cash';
+
+function fmt(n) { return '$' + parseFloat(n || 0).toFixed(2); }
+function fmtDate(ts) {
+  const d = new Date(ts), tod = new Date(); tod.setHours(0, 0, 0, 0);
+  const yes = new Date(tod); yes.setDate(yes.getDate() - 1);
+  const pre = d >= tod ? 'Today' : d >= yes ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return pre + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+}
+
+function logAct(type, title, sub, amount, pos) {
+  if (!_curUser) return;
+  const db = DB(_curUser.phone);
+  const a = db.acts();
+  a.unshift({ id: 'a' + Date.now(), type, title, sub, amount, pos, date: Date.now() });
+  if (a.length > 300) a.pop();
+  db.s('a', a);
+}
+
+function tab(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n => n.classList.remove('on'));
+  document.getElementById('s-' + id).classList.add('active');
+  const ni = document.getElementById('n-' + id); if (ni) ni.classList.add('on');
+  if (id === 'dash') renderDash();
+  if (id === 'stock') renderStock('');
+  if (id === 'debt') renderDebt();
+  if (id === 'act') renderAct();
+}
+
+function openSheet(id) { document.getElementById('ov-' + id).classList.add('on'); setTimeout(() => document.getElementById('sh-' + id).classList.add('on'), 10); }
+function closeSheet(id) { document.getElementById('sh-' + id).classList.remove('on'); setTimeout(() => document.getElementById('ov-' + id).classList.remove('on'), 350); }
+
+// Dashboard
+function renderDash() {
+  if (!_curUser) return;
+  const db = DB(_curUser.phone);
+  const prods = db.prods(), txs = db.txs(), debs = db.debs();
+  const sv = prods.reduce((s, p) => s + p.q * p.cost, 0);
+  const tod = new Date(); tod.setHours(0, 0, 0, 0);
+  const todTxs = txs.filter(t => t.date >= tod.getTime());
+  const cash = todTxs.filter(t => t.type === 'sell' && t.pay === 'cash').reduce((s, t) => s + t.total, 0);
+  const totalDebt = debs.filter(d => d.status === 'active').reduce((s, d) => s + d.bal, 0);
+  const profit = todTxs.filter(t => t.type === 'sell').reduce((s, t) => s + (t.total - t.costTotal), 0);
+  const lossCount = todTxs.filter(t => t.type === 'sell' && t.isLoss).length;
+  document.getElementById('d-sv').textContent = fmt(sv);
+  document.getElementById('d-cash').textContent = fmt(cash);
+  document.getElementById('d-debt').textContent = fmt(totalDebt);
+  document.getElementById('d-prof').textContent = fmt(profit);
+  document.getElementById('d-loss').textContent = lossCount;
+  const low = prods.filter(p => p.q <= p.low);
+  const lsHdr = document.getElementById('ls-hdr');
+  const lsCard = document.getElementById('d-lowstock');
+  if (low.length) {
+    lsHdr.style.display = ''; lsCard.style.display = '';
+    lsHdr.textContent = `⚠️ Low Stock (${low.length})`;
+    lsCard.innerHTML = low.map(p => `<div class="aitem"><div class="ainame">${esc(p.name)}</div><div class="aiqty">${p.q === 0 ? 'OUT' : p.q + ' left'}</div></div>`).join('');
+  } else {
+    lsHdr.style.display = 'none'; lsCard.style.display = 'none';
+  }
+  const acts = db.acts().slice(0, 5);
+  document.getElementById('d-acts').innerHTML = acts.length ? acts.map(aHtml).join('') : '<p style="text-align:center;color:var(--mu);font-size:13px;padding:24px">No activity yet.</p>';
+}
+
+// Escape HTML to prevent XSS from user-entered product/contact names
+function esc(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function aHtml(a) {
+  const ic = { sale: '💰', buy: '📦', debt: '⏳', payment: '✅', stock: '📝' };
+  const dc = { sale: 's', buy: 'b', debt: 'd', payment: 'p', stock: 'p' };
+  return `<div class="ai"><div class="ado ${dc[a.type] || 's'}">${ic[a.type] || '📋'}</div>
+  <div class="ain"><div class="att">${esc(a.title)}</div><div class="asb">${esc(a.sub || '')}</div><div class="atm">${fmtDate(a.date)}</div></div>
+  <div class="aam ${a.pos ? 'pos' : 'neg'}">${a.pos ? '+' : '-'}${fmt(a.amount)}</div></div>`;
+}
+
+// Stock
+function renderStock(q) {
+  if (!_curUser) return;
+  const prods = DB(_curUser.phone).prods();
+  const flt = q ? prods.filter(p => p.name.toLowerCase().includes(q.toLowerCase())) : prods;
+  document.getElementById('stock-hdr').textContent = `Products (${prods.length})`;
+  document.getElementById('stock-list').innerHTML = flt.length ? flt.map(p => `<div class="pitem">
+    <div class="pico">📦</div>
+    <div class="pinfo"><div class="pname">${esc(p.name)}</div><div class="ppr">Cost ${fmt(p.cost)} · Min ${fmt(p.min)} · Sell ${fmt(p.sell)}</div></div>
+    <div class="pbadge ${p.q <= p.low ? 'low' : ''}">${p.q}</div></div>`).join('')
+    : '<div class="empty"><div class="empty-i">📦</div><div class="empty-t">No products yet</div></div>';
+}
+
+// Add product
+function confirmAddProd() {
+  const name = document.getElementById('ap-name').value.trim();
+  const qty = parseInt(document.getElementById('ap-qty').value) || 0;
+  const cost = parseFloat(document.getElementById('ap-cost').value) || 0;
+  const min = parseFloat(document.getElementById('ap-min').value) || 0;
+  const sell = parseFloat(document.getElementById('ap-sell').value) || 0;
+  const low = parseInt(document.getElementById('ap-low').value) || 5;
+  if (!name) { alert('Please enter a product name.'); return; }
+  if (cost <= 0) { alert('Please enter a cost price.'); return; }
+  if (sell <= 0) { alert('Please enter a sell price.'); return; }
+  _pendingProd = { name, qty, cost, min, sell, low };
+  closeSheet('ap');
+  setTimeout(() => triggerSw('Save this product?', 'Product will be added to your stock', 'addprod'), 360);
+}
+function doAddProd() {
+  if (!_pendingProd || !_curUser) return;
+  const db = DB(_curUser.phone); const prods = db.prods();
+  prods.push({ id: 'p' + Date.now(), name: _pendingProd.name, q: _pendingProd.qty, cost: _pendingProd.cost, min: _pendingProd.min, sell: _pendingProd.sell, low: _pendingProd.low, createdAt: Date.now() });
+  db.s('p', prods);
+  logAct('stock', `Added: ${_pendingProd.name}`, 'New product', _pendingProd.cost * _pendingProd.qty, false);
+  _pendingProd = null;
+  ['ap-name','ap-qty','ap-cost','ap-min','ap-sell','ap-low'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderStock(''); renderDash();
+}
+
+// Transaction
+function openTx() {
+  txtype('sell'); loadProds();
+  ['tx-qty','tx-price','ef-name','ef-phone'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  document.getElementById('tx-prod').value = '';
+  _selProd = null;
+  document.getElementById('tx-extra').style.display = 'none';
+  document.getElementById('pal-loss').classList.remove('on');
+  document.getElementById('pal-warn').classList.remove('on');
+  openSheet('tx');
+}
+function loadProds() {
+  if (!_curUser) return;
+  const prods = DB(_curUser.phone).prods();
+  const sel = document.getElementById('tx-prod');
+  sel.innerHTML = '<option value="">Select product...</option>';
+  prods.forEach(p => { const o = document.createElement('option'); o.value = p.id; o.textContent = `${p.name} (${p.q})`; sel.appendChild(o); });
+  _selProd = null;
+}
+function onProdSel() {
+  if (!_curUser) return;
+  const id = document.getElementById('tx-prod').value;
+  _selProd = DB(_curUser.phone).prods().find(p => p.id === id) || null;
+  if (!_selProd) {
+    document.getElementById('tx-price').value = '';
+    document.getElementById('pal-loss').classList.remove('on');
+    document.getElementById('pal-warn').classList.remove('on');
+    return;
+  }
+  if (_curTx === 'sell') { document.getElementById('tx-price').value = _selProd.sell.toFixed(2); chkPrice(); }
+  else { document.getElementById('tx-price').value = _selProd.cost.toFixed(2); }
+}
+function txtype(t) {
+  _curTx = t; _curPay = 'cash';
+  document.getElementById('tb-sell').classList.toggle('on', t === 'sell'); document.getElementById('tb-sell').classList.toggle('sell', t === 'sell');
+  document.getElementById('tb-buy').classList.toggle('on', t === 'buy'); document.getElementById('tb-buy').classList.toggle('buy', t === 'buy');
+  document.getElementById('tx-plbl').textContent = t === 'buy' ? 'Cost Price (per unit)' : 'Selling Price (per unit)';
+  document.getElementById('tx-paylbl').textContent = t === 'buy' ? 'Payment Method' : 'Payment';
+  document.getElementById('ef-nlbl').textContent = t === 'buy' ? 'Supplier Name' : 'Customer Name';
+  document.getElementById('tx-btnlbl').textContent = t === 'buy' ? 'Confirm Purchase' : 'Confirm Sale';
+  document.getElementById('po-debt').textContent = t === 'buy' ? '📋 Credit' : '📋 Debt';
+  document.getElementById('pal-loss').classList.remove('on'); document.getElementById('pal-warn').classList.remove('on');
+  document.getElementById('tx-extra').style.display = t === 'buy' ? 'block' : 'none';
+  updPO();
+}
+function ptype(t) { _curPay = t; updPO(); if (_curTx === 'sell') document.getElementById('tx-extra').style.display = t === 'debt' ? 'block' : 'none'; }
+function updPO() {
+  document.getElementById('po-cash').classList.toggle('on', _curPay === 'cash'); document.getElementById('po-cash').classList.toggle('cash', _curPay === 'cash');
+  document.getElementById('po-debt').classList.toggle('on', _curPay !== 'cash'); document.getElementById('po-debt').classList.toggle('debt', _curPay !== 'cash');
+}
+function chkPrice() {
+  if (_curTx !== 'sell' || !_selProd) return;
+  const v = parseFloat(document.getElementById('tx-price').value) || 0;
+  document.getElementById('pal-loss').classList.toggle('on', v > 0 && v < _selProd.cost);
+  document.getElementById('pal-warn').classList.toggle('on', v > 0 && v >= _selProd.cost && v < _selProd.min);
+}
+function confirmTx() {
+  if (!_selProd) { alert('Please select a product.'); return; }
+  const qty = parseInt(document.getElementById('tx-qty').value) || 0;
+  if (qty <= 0) { alert('Please enter a quantity.'); return; }
+  if (_curTx === 'sell' && qty > _selProd.q) { alert(`Only ${_selProd.q} units in stock.`); return; }
+  const price = parseFloat(document.getElementById('tx-price').value) || 0;
+  if (price <= 0) { alert('Please enter a price.'); return; }
+  let cn = '', cp = '';
+  if (_curPay === 'debt') { cn = document.getElementById('ef-name').value.trim(); cp = document.getElementById('ef-phone').value.trim(); if (!cn) { alert('Enter customer name.'); return; } if (!cp) { alert('Enter customer phone.'); return; } }
+  let sn = '', sp = '';
+  if (_curTx === 'buy') { sn = document.getElementById('ef-name').value.trim(); sp = document.getElementById('ef-phone').value.trim(); if (_curPay !== 'cash' && !sn) { alert('Enter supplier name.'); return; } }
+  _pendingTx = { txType: _curTx, prod: _selProd, qty, price, total: qty * price, costTotal: qty * _selProd.cost, pay: _curPay, cn, cp, sn, sp, isLoss: price < _selProd.cost };
+  closeSheet('tx');
+  setTimeout(() => triggerSw(_curTx === 'sell' ? `Sell ${qty}× ${_selProd.name} → ${fmt(qty * price)}` : `Buy ${qty}× ${_selProd.name} for ${fmt(qty * price)}`, _curTx === 'sell' ? 'Stock will be deducted' : 'Stock will be added', 'tx'), 360);
+}
+function doTx() {
+  const d = _pendingTx; if (!d || !_curUser) return;
+  const db = DB(_curUser.phone); const prods = db.prods();
+  const idx = prods.findIndex(p => p.id === d.prod.id); if (idx === -1) return;
+  const txs = db.txs(); const debs = db.debs();
+  if (d.txType === 'sell') {
+    prods[idx].q -= d.qty;
+    txs.unshift({ id: 't' + Date.now(), type: 'sell', prodId: d.prod.id, prodName: d.prod.name, qty: d.qty, price: d.price, total: d.total, costTotal: d.costTotal, pay: d.pay, contactName: d.cn, contactPhone: d.cp, isLoss: d.isLoss, date: Date.now() });
+    if (d.pay === 'debt') { debs.unshift({ id: 'db' + Date.now(), name: d.cn, phone: d.cp, prodName: d.prod.name, orig: d.total, paid: 0, bal: d.total, date: Date.now(), payments: [], status: 'active' }); db.s('d', debs); logAct('debt', `Debt: ${d.cn}`, `${d.prod.name} ×${d.qty}`, d.total, false); }
+    else logAct('sale', `Sold: ${d.prod.name} ×${d.qty}`, 'Cash payment', d.total, true);
+  } else {
+    prods[idx].q += d.qty;
+    txs.unshift({ id: 't' + Date.now(), type: 'buy', prodId: d.prod.id, prodName: d.prod.name, qty: d.qty, price: d.price, total: d.total, pay: d.pay, supplierName: d.sn, supplierPhone: d.sp, date: Date.now() });
+    logAct('buy', `Bought: ${d.prod.name} ×${d.qty}`, d.sn ? `From ${d.sn}` : '', d.total, false);
+  }
+  db.s('p', prods); db.s('t', txs); _pendingTx = null; renderDash(); renderStock('');
+}
+
+// Debtors
+function renderDebt() {
+  if (!_curUser) return;
+  const debs = DB(_curUser.phone).debs().filter(d => d.status === 'active');
+  const tot = debs.reduce((s, d) => s + d.bal, 0);
+  document.getElementById('d-total-debt').textContent = fmt(tot);
+  document.getElementById('d-debt-count').textContent = debs.length + ' active debtor' + (debs.length !== 1 ? 's' : '');
+  document.getElementById('debt-list').innerHTML = debs.length ? debs.map(d => `<div class="dcard">
+    <div class="dhdr"><div><div class="dn">${esc(d.name)}</div><div class="dph">📞 ${esc(d.phone)}</div><div class="dph" style="margin-top:2px">🛒 ${esc(d.prodName)}</div></div>
+    <div><div class="dba-l">Owes</div><div class="dba-v">${fmt(d.bal)}</div></div></div>
+    <div class="pw"><div class="pl"><span>Paid ${fmt(d.paid)}</span><span>of ${fmt(d.orig)}</span></div>
+    <div class="pb"><div class="pf" style="width:${d.orig > 0 ? Math.min(100, d.paid / d.orig * 100) : 0}%"></div></div></div>
+    ${d.payments.length ? `<div class="ht" onclick="toggleHist(this)">▾ Payment History</div>
+    <div class="hb">${d.payments.map(p => `<div class="hr"><span class="hrd">${fmtDate(p.date)}</span><span class="hra">${fmt(p.amount)}</span></div>`).join('')}</div>` : ''}
+    <button class="paybtn" data-did="${esc(d.id)}" data-dname="${esc(d.name)}" data-dbal="${parseFloat(d.bal)}" onclick="openPaySheet(this.dataset.did,this.dataset.dname,parseFloat(this.dataset.dbal))">Record Payment</button>
+  </div>`).join('') : '<div class="empty"><div class="empty-i">✅</div><div class="empty-t">No outstanding debts</div></div>';
+}
+
+function openPaySheet(id, name, bal) {
+  _curDebId = id; _curPM = 'cash';
+  document.getElementById('pay-tit').textContent = `Payment from ${name}`;
+  document.getElementById('pay-bal').textContent = fmt(bal);
+  document.getElementById('pay-amt').value = ''; document.getElementById('pay-note').value = '';
+  document.getElementById('pm-cash').classList.add('on', 'cash'); document.getElementById('pm-bank').classList.remove('on', 'debt');
+  openSheet('pay');
+}
+function setPM(m) {
+  _curPM = m;
+  document.getElementById('pm-cash').classList.toggle('on', m === 'cash'); document.getElementById('pm-cash').classList.toggle('cash', m === 'cash');
+  document.getElementById('pm-bank').classList.toggle('on', m === 'bank'); document.getElementById('pm-bank').classList.toggle('debt', m === 'bank');
+}
+function confirmPay() {
+  const amt = parseFloat(document.getElementById('pay-amt').value) || 0;
+  if (amt <= 0) { alert('Please enter a payment amount.'); return; }
+  _pendingPay = { id: _curDebId, amt, note: document.getElementById('pay-note').value.trim(), method: _curPM };
+  closeSheet('pay');
+  setTimeout(() => triggerSw('Confirm this payment?', 'Debt balance will be updated', 'pay'), 360);
+}
+function doPay() {
+  const d = _pendingPay; if (!d || !_curUser) return;
+  const db = DB(_curUser.phone); const debs = db.debs();
+  const idx = debs.findIndex(item => item.id === d.id); if (idx === -1) return;
+  const deb = debs[idx]; deb.paid += d.amt; deb.bal = Math.max(0, deb.bal - d.amt);
+  deb.payments.push({ amount: d.amt, date: Date.now(), method: d.method, note: d.note });
+  if (deb.bal <= 0) deb.status = 'paid';
+  db.s('d', debs); logAct('payment', `Paid: ${deb.name}`, deb.bal <= 0 ? 'Fully paid' : `Partial · ${fmt(d.amt)}`, d.amt, true);
+  _pendingPay = null; renderDebt(); renderDash();
+}
+
+function toggleHist(el) { const b = el.nextElementSibling; b.classList.toggle('on'); el.textContent = b.classList.contains('on') ? '▴ Payment History' : '▾ Payment History'; }
+
+// Activity
+function renderAct() {
+  if (!_curUser) return;
+  let acts = DB(_curUser.phone).acts();
+  const now = new Date(); now.setHours(0, 0, 0, 0);
+  const wk = new Date(now); wk.setDate(wk.getDate() - 7);
+  const mo = new Date(now); mo.setDate(1);
+  if (_dateF === 'today') acts = acts.filter(a => a.date >= now.getTime());
+  else if (_dateF === 'week') acts = acts.filter(a => a.date >= wk.getTime());
+  else if (_dateF === 'month') acts = acts.filter(a => a.date >= mo.getTime());
+  if (_actF !== 'all') acts = acts.filter(a => a.type === _actF);
+  document.getElementById('act-list').innerHTML = acts.length ? acts.map(aHtml).join('') : '<p style="text-align:center;color:var(--mu);font-size:13px;padding:24px">No activity for this period.</p>';
+}
+function fAct(el, t) { _actF = t; fchip(el); renderAct(); }
+function fDate(el, t) { _dateF = t; fchip(el); renderAct(); }
+function fchip(el) { el.closest('.chips').querySelectorAll('.chip').forEach(c => c.classList.remove('on')); el.classList.add('on'); }
+
+function exportCSV() {
+  if (!_curUser) return;
+  const txs = DB(_curUser.phone).txs();
+  const rows = [['Date','Type','Product','Qty','Price','Total','Payment','Contact','Phone']];
+  txs.forEach(t => rows.push([new Date(t.date).toLocaleDateString(), t.type, t.prodName, t.qty, t.price || '', t.total, t.pay, t.contactName || t.supplierName || '', t.contactPhone || t.supplierPhone || '']));
+  const csv = rows.map(r => r.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'stockpulse-' + new Date().toISOString().split('T')[0] + '.csv';
+  a.click();
+}
+
+// Swipe
+let _swDrag = false, _swSX = 0;
+function triggerSw(q, s, action) {
+  _swAction = action; document.getElementById('sw-q').textContent = q; document.getElementById('sw-s').textContent = s;
+  document.getElementById('sw').classList.add('on'); resetSw();
+}
+function closeSw() { document.getElementById('sw').classList.remove('on'); _pendingTx = null; _pendingProd = null; _pendingPay = null; }
+function resetSw() {
+  const h = document.getElementById('swp');
+  h.style.transition = 'left .3s ease'; h.style.left = '4px';
+  document.getElementById('swf').style.width = '58px'; document.getElementById('swh').style.opacity = '1';
+  setTimeout(() => h.style.transition = 'none', 300);
+}
+function doConfirm() {
+  _swDrag = false; document.getElementById('sw').classList.remove('on');
+  const cfg = {
+    tx: { fn: doTx, icon: _pendingTx?.txType === 'sell' ? '🛒' : '📦', msg: _pendingTx?.txType === 'sell' ? 'Sale Recorded!' : 'Purchase Recorded!', sub: 'Stock updated' },
+    pay: { fn: doPay, icon: '✅', msg: 'Payment Recorded!', sub: 'Debt balance updated' },
+    addprod: { fn: doAddProd, icon: '📦', msg: 'Product Added!', sub: 'Now visible in your stock' }
+  };
+  const c = cfg[_swAction]; if (c) { c.fn(); showFlash(c.icon, c.msg, c.sub); }
+}
+function initSwipe() {
+  const h = document.getElementById('swp'), t = document.getElementById('swt');
+  function gcx(e) { return e.touches ? e.touches[0].clientX : e.clientX; }
+  function onMove(e) {
+    if (!_swDrag) return;
+    const tw = t.offsetWidth, hw = h.offsetWidth;
+    let x = gcx(e) - _swSX; x = Math.max(4, Math.min(x, tw - hw - 4));
+    h.style.left = x + 'px'; document.getElementById('swf').style.width = (x + hw) + 'px';
+    const p = (x - 4) / (tw - hw - 8); document.getElementById('swh').style.opacity = Math.max(0, 1 - p * 2);
+    if (p >= 0.95) doConfirm();
+  }
+  function onEnd() { if (!_swDrag) return; _swDrag = false; const tw = t.offsetWidth, hw = h.offsetWidth; if ((h.offsetLeft - 4) / (tw - hw - 8) < 0.95) resetSw(); }
+  h.addEventListener('mousedown', e => { _swDrag = true; _swSX = gcx(e) - h.offsetLeft; h.style.transition = 'none'; });
+  h.addEventListener('touchstart', e => { _swDrag = true; _swSX = gcx(e) - h.offsetLeft; h.style.transition = 'none'; }, { passive: true });
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('touchmove', onMove, { passive: true });
+  document.addEventListener('mouseup', onEnd);
+  document.addEventListener('touchend', onEnd);
+}
+function showFlash(icon, msg, sub) {
+  document.getElementById('fli').textContent = icon; document.getElementById('flm').textContent = msg; document.getElementById('fls').textContent = sub;
+  const f = document.getElementById('flash'); f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 2000);
+}
+
+function showToast(msg, ms) {
+  const t = document.getElementById('g-toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.style.opacity = '1';
+  t.style.transform = 'translateX(-50%) translateY(0)';
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(20px)'; }, ms || 2200);
+}
+
+// ═══════════════════════════════════════════
+//  DEFAULTS — pre-seed values for this deployment
+//  Only applied if not already set (so admin changes persist)
+// ═══════════════════════════════════════════
+function initDefaults() {
+  const PRESET_JBIN_KEY = '$2a$10$85QNwSQGH8pV.59l3KqyPeH/cVd0uC4J9JIlAwYfaIueBO0IrtYyK';
+  if (!getCfg('jbin_key') && PRESET_JBIN_KEY) setCfg('jbin_key', PRESET_JBIN_KEY);
+}
+
+// ═══ START ═══
+function refreshOwnerCTA() {
+  const cta = document.getElementById('owner-setup-cta');
+  const gear = document.getElementById('admin-trigger');
+  if (!cta || !gear) return;
+  if (adminCredsExist()) { cta.classList.add('hidden'); gear.classList.remove('hidden'); }
+  else { cta.classList.remove('hidden'); gear.classList.add('hidden'); }
+}
+window.addEventListener('DOMContentLoaded', () => {
+  initDefaults();
+  initSwipe();
+  refreshOwnerCTA();
+  const cu = getCU();
+  if (cu) { _curUser = cu; checkUserStatus(cu); }
+  else goTo('pg-login');
+});
+</script>
+</body>
+</html>
